@@ -1,0 +1,15 @@
+{
+  "folders": [
+	{
+		"name": "pro-nextjs",
+		"path": ".."
+	},
+	{
+		"name": "public",
+		"path": "../../../../Downloads/assets/public"
+	}
+],
+  "settings": {
+    "cSpell.words": ["schibsted", "Schibsted"]
+  }
+}
