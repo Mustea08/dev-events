@@ -45,15 +45,65 @@ function generateSlug(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
+function isValidCalendarDate(year: number, month: number, day: number): boolean {
+  const check = new Date(Date.UTC(year, month - 1, day));
+  return (
+    check.getUTCFullYear() === year &&
+    check.getUTCMonth() === month - 1 &&
+    check.getUTCDate() === day
+  );
+}
+
+function formatYmd(year: number, month: number, day: number): string {
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
 /**
  * Validates and normalizes a date string to ISO-8601 date format (YYYY-MM-DD).
  */
 function normalizeDate(dateStr: string): string {
-  const parsed = new Date(dateStr);
+  const trimmed = dateStr.trim();
+
+  // Validate YYYY-MM-DD (with optional time) and YYYY/MM/DD against calendar rollover.
+  const ymdMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:T(.*))?$/);
+  if (ymdMatch) {
+    const year = Number.parseInt(ymdMatch[1], 10);
+    const month = Number.parseInt(ymdMatch[2], 10);
+    const day = Number.parseInt(ymdMatch[3], 10);
+    if (!isValidCalendarDate(year, month, day)) {
+      throw new Error(`Invalid event date: "${dateStr}".`);
+    }
+    const ymd = formatYmd(year, month, day);
+    if (ymdMatch[4] !== undefined && Number.isNaN(new Date(`${ymd}T${ymdMatch[4]}`).getTime())) {
+      throw new Error(`Invalid event date: "${dateStr}".`);
+    }
+    return ymd;
+  }
+
+  // Validate MM/DD/YYYY against calendar rollover.
+  const mdyMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (mdyMatch) {
+    const month = Number.parseInt(mdyMatch[1], 10);
+    const day = Number.parseInt(mdyMatch[2], 10);
+    const year = Number.parseInt(mdyMatch[3], 10);
+    if (!isValidCalendarDate(year, month, day)) {
+      throw new Error(`Invalid event date: "${dateStr}".`);
+    }
+    return formatYmd(year, month, day);
+  }
+
+  const parsed = new Date(trimmed);
   if (Number.isNaN(parsed.getTime())) {
     throw new Error(`Invalid event date: "${dateStr}".`);
   }
-  return parsed.toISOString().split("T")[0];
+
+  // Reject month-name dates that V8 silently rolled over (e.g. "February 30, 2026").
+  const dayMatch = trimmed.replace(/\b\d{4}\b/g, "").match(/\b(\d{1,2})\b/);
+  if (dayMatch && Number.parseInt(dayMatch[1], 10) !== parsed.getDate()) {
+    throw new Error(`Invalid event date: "${dateStr}".`);
+  }
+
+  return formatYmd(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate());
 }
 
 /**
