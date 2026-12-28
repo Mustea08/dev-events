@@ -35,13 +35,13 @@ async function EventsList() {
 
 const Home = () => {
     return (
-        <section>
+        <section className="pt-6">
             <h1 className="text-center">
                 The Hub for Every Dev <br /> Event You can&apos;t Miss.
             </h1>
             <p className="text-center mt-5">Hackathons, Workshops, meetups, and conferences all in one place.</p>
             <ExploreBtn />
-            <div className="mt-20 mx-6 space-y-7 container">
+            <div id="events" className="mt-20 space-y-7">
                 <h3>Featured Events</h3>
                 <Suspense fallback={<p>Loading events...</p>}>
                     <EventsList />

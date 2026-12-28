@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             distortion={0}
           />
         </div>
-        {children}
+        <main>{children}</main>
       </body>
     </html>
   );
