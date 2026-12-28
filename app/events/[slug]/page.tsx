@@ -1,6 +1,7 @@
 import BookEvent from '@/app/components/BookEvent';
 import EventCard from '@/app/components/EventCard';
 import { getSimilarEventsBySlug } from '@/lib/actions/event.actions';
+import { cacheLife } from 'next/cache';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -9,6 +10,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 async function getEvent(slug: string) {
     'use cache';
+    cacheLife('hours');
 
     const res = await fetch(`${BASE_URL}/api/events/${slug}`);
     if (!res.ok) {
@@ -108,7 +110,7 @@ async function EventDetails({ params }: { params: Promise<{ slug: string }> }) {
                             ) : (
                                 <p className="text-sm">Be the first to book you spot</p>
                             )}
-                            <BookEvent />
+                            <BookEvent eventId={event._id} slug={event.slug} />
                         </div>
                     </aside>
                 </div>

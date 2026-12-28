@@ -3,6 +3,7 @@ import Event from './event.model';
 
 export interface IBooking extends Document {
     eventId: Types.ObjectId;
+    slug: string;
     email: string;
     createdAt: Date;
     updatedAt: Date;
@@ -17,6 +18,12 @@ const BookingSchema = new Schema<IBooking>(
             ref: 'Event',
             required: [true, 'Event ID is required.'],
             index: true, // Speeds up lookups of all bookings for a given event.
+        },
+        slug: {
+            type: String,
+            required: [true, 'Event slug is required.'],
+            trim: true,
+            lowercase: true,
         },
         email: {
             type: String,
@@ -33,6 +40,8 @@ const BookingSchema = new Schema<IBooking>(
         timestamps: true,
     },
 );
+
+BookingSchema.index({ eventId: 1, email: 1 }, { unique: true });
 
 BookingSchema.pre('save', async function () {
     // Ensure the referenced Event exists before persisting the booking.
